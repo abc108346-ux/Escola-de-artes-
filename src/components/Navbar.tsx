@@ -33,9 +33,8 @@ export function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
-        <a href="#inicio" className="group flex items-center gap-4">
-          <div className="w-12 h-12 flex items-center justify-center rounded-sm bg-brand-teal text-brand-cream font-bold text-2xl">A</div>
-          <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-gray leading-tight">Escola Livre de<br/>Artes da Cena</span>
+        <a href="#inicio" className="group flex items-center justify-center bg-brand-cream rounded-2xl shadow-sm border border-brand-teal/20 w-24 h-24 md:w-32 md:h-32 shrink-0 hover:shadow-md transition-all overflow-hidden relative">
+          <img src="https://i.postimg.cc/xCrzbxjr/IMG-20260809-WA0011.jpg" alt="Escola Livre de Artes da Cena" className="absolute inset-0 w-full h-full object-cover object-center mix-blend-multiply scale-110" />
         </a>
 
         {/* Desktop Menu */}

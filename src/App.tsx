@@ -12,12 +12,12 @@ import { Footer } from './components/Footer';
 
 export default function App() {
   return (
-    <div className="min-h-screen relative selection:bg-brand-teal selection:text-brand-cream overflow-hidden">
+    <div className="min-h-screen relative selection:bg-brand-teal selection:text-brand-cream overflow-x-hidden">
       {/* Global paper texture overlay for the entire site body to unify the aesthetic */}
       <div className="fixed inset-0 pointer-events-none texture-paper opacity-40 mix-blend-multiply z-50" />
 
       {/* Bold Typography Theme Background Blobs */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute -top-20 -left-20 w-[400px] h-[400px] rounded-full blur-[80px] bg-brand-orange/15"></div>
         <div className="absolute top-1/2 -right-20 w-[350px] h-[350px] rounded-full blur-[90px] bg-brand-green/20"></div>
         <div className="absolute bottom-0 left-1/4 w-[500px] h-[100px] blur-[60px] bg-brand-teal/10"></div>
