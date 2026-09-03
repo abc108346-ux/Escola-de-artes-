@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Escola Livre de Artes da Cena",
+  "description": "Formação, criação e pensamento teatral.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
