@@ -1,0 +1,24 @@
+{
+  "name": "Escola Livre de Artes da Cena",
+  "short_name": "ELAC",
+  "icons": [
+    {
+      "src": "/favicon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#F8F1DF",
+  "background_color": "#F8F1DF",
+  "display": "standalone"
+}

@@ -13,7 +13,7 @@ export function Hero() {
   const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
 
   return (
-    <section ref={ref} id="inicio" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <section ref={ref} id="inicio" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-32 pb-16 md:pt-44 md:pb-24">
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 w-full flex flex-col items-center text-center">
         
         <FadeIn delay={0.2} direction="down" className="mb-4">

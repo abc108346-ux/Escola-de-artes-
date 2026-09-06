@@ -29,17 +29,17 @@ export function Navbar() {
       animate={{ y: 0 }}
       transition={{ duration: 0.8, ease: 'easeOut' }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-in-out ${
-        isScrolled ? 'bg-brand-cream/95 backdrop-blur-md shadow-md py-2 border-b border-brand-gray/10' : 'bg-transparent py-6 border-b-transparent'
+        isScrolled ? 'bg-brand-cream/95 backdrop-blur-md shadow-md py-2 border-b border-brand-gray/10' : 'bg-transparent py-3 md:py-4 border-b-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
         <a 
           href="#inicio" 
           className={`group flex items-center justify-center bg-brand-cream rounded-full shadow-sm border border-brand-teal/20 shrink-0 hover:shadow-md transition-all duration-700 ease-in-out overflow-hidden relative ${
-            isScrolled ? 'w-14 h-14 md:w-16 md:h-16' : 'w-24 h-24 md:w-32 md:h-32 md:mt-4'
+            isScrolled ? 'w-12 h-12 md:w-14 md:h-14' : 'w-14 h-14 md:w-18 md:h-18'
           }`}
         >
-          <img src="https://instagram.fpoa33-1.fna.fbcdn.net/v/t51.82787-19/720112010_18098169679957346_2541507665270089108_n.jpg?stp=dst-jpg_s240x240_tt6&_nc_cat=107&ccb=7-5&_nc_sid=bf7eb4&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=oSV4UlncqYsQ7kNvwELMi_S&_nc_oc=AdovgkAPtnTLDO76ufsQlhaQEXn5LLN3QtIvLXyRTo1ML0E_H3_waKyTOnlAsQliAgCaNABUES2kTluyzI_dhTPG&_nc_zt=24&_nc_ht=instagram.fpoa33-1.fna&_nc_gid=yoi7FW7548GNwxhLfC87KQ&_nc_ss=7b6a8&oh=00_AQH88DGjmis73Q5QM9J7lvRUgTHMR39o-2JmH_VVu9_mww&oe=6A965F20" alt="Escola Livre de Artes da Cena" className="absolute inset-0 w-full h-full object-cover object-center mix-blend-multiply" />
+          <img src="/logo.png" alt="Escola Livre de Artes da Cena" className="absolute inset-0 w-full h-full object-cover object-center" />
         </a>
 
         {/* Desktop Menu */}
