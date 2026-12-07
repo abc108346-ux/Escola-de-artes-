@@ -1,0 +1,317 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Configuracao completa do conteudo editavel, blocos, secoes personalizadas e estilos responsivos do site.",
+      "type": "object",
+      "properties": {
+        "general": {
+          "type": "object",
+          "description": "Configuracoes de navegacao, logo e botao principal do topo."
+        },
+        "hero": {
+          "type": "object",
+          "description": "Conteudo textual, pilares e botoes da secao Hero."
+        },
+        "escola": {
+          "type": "object",
+          "description": "Conteudo e cards da secao A Escola."
+        },
+        "formacoes": {
+          "type": "object",
+          "description": "Lista de formacoes e cursos com links de inscricao."
+        },
+        "projetos": {
+          "type": "object",
+          "description": "Lista de projetos da escola com links e descricoes."
+        },
+        "espetaculo": {
+          "type": "object",
+          "description": "Textos e galeria de imagens da secao Espetaculo."
+        },
+        "bastidores": {
+          "type": "object",
+          "description": "Textos e galeria de imagens da secao Bastidores."
+        },
+        "manifesto": {
+          "type": "object",
+          "description": "Linhas de destaque e citacao da secao Manifesto."
+        },
+        "instagram": {
+          "type": "object",
+          "description": "Dados da secao de chamada para o Instagram."
+        },
+        "ctaFinal": {
+          "type": "object",
+          "description": "Titulo e botoes com links da secao CTA Final."
+        },
+        "footer": {
+          "type": "object",
+          "description": "Textos, redes sociais e creditos do rodape."
+        },
+        "sectionOrder": {
+          "type": "array",
+          "description": "Ordem das secoes da pagina principal."
+        },
+        "sectionBlocks": {
+          "type": "object",
+          "description": "Blocos adicionados dentro de secoes existentes."
+        },
+        "customSections": {
+          "type": "array",
+          "description": "Secoes personalizadas criadas pelo editor visual."
+        },
+        "styles": {
+          "type": "object",
+          "description": "Overrides visuais e responsivos (desktop, tablet, mobile) por ID de elemento."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do administrador que realizou a ultima alteracao."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criacao no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de atualizacao no servidor."
+        }
+      },
+      "required": [
+        "general",
+        "hero",
+        "escola",
+        "formacoes",
+        "projetos",
+        "espetaculo",
+        "bastidores",
+        "manifesto",
+        "instagram",
+        "ctaFinal",
+        "footer",
+        "sectionOrder",
+        "sectionBlocks",
+        "customSections",
+        "styles",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteVersion": {
+      "title": "SiteVersion",
+      "description": "Snapshot historico de rascunho ou publicacao do site para restauracao.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Descricao curta da versao."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["draft", "published", "restore"],
+          "description": "Tipo do ponto de salvamento."
+        },
+        "snapshot": {
+          "type": "object",
+          "description": "Conteudo completo do site naquele momento."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do administrador que criou a versao."
+        },
+        "createdByEmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Email do administrador."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criacao."
+        }
+      },
+      "required": [
+        "label",
+        "kind",
+        "snapshot",
+        "createdBy",
+        "createdByEmail",
+        "createdAt"
+      ]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Registro de auditoria das acoes administrativas no editor e painel.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Tipo da acao executada."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Resumo legivel da alteracao."
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do administrador."
+        },
+        "actorEmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Email do administrador."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp da acao."
+        }
+      },
+      "required": [
+        "action",
+        "summary",
+        "actorUid",
+        "actorEmail",
+        "createdAt"
+      ]
+    },
+    "FormSubmission": {
+      "title": "FormSubmission",
+      "description": "Mensagem ou inscricao enviada por visitantes atraves de blocos de formulario.",
+      "type": "object",
+      "properties": {
+        "formTitle": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Titulo do formulario de origem."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Nome do remetente."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Email do remetente."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Telefone opcional."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Mensagem enviada."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de envio."
+        }
+      },
+      "required": [
+        "formTitle",
+        "name",
+        "email",
+        "phone",
+        "message",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registro de administrador autorizado a editar o conteudo do site.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID do administrador."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Email do administrador."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Nome do administrador."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do administrador que adicionou este registro."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criacao."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de atualizacao."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "name",
+        "addedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/site_content/{contentId}": {
+      "schema": {
+        "$ref": "#/entities/SiteContent"
+      },
+      "description": "Documentos de configuracao do site (main para site publicado, draft para rascunho administrativo)."
+    },
+    "/site_versions/{versionId}": {
+      "schema": {
+        "$ref": "#/entities/SiteVersion"
+      },
+      "description": "Historico de versoes salvas e publicadas para restauracao."
+    },
+    "/admin_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AdminLog"
+      },
+      "description": "Log de auditoria de alteracoes administrativas."
+    },
+    "/form_submissions/{submissionId}": {
+      "schema": {
+        "$ref": "#/entities/FormSubmission"
+      },
+      "description": "Envios de formularios do site. Criacao publica validada; leitura exclusiva para administradores."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Registros de administradores autorizados. Leitura e escrita restritas."
+    }
+  }
+}

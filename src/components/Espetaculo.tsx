@@ -1,48 +1,212 @@
 import { FadeIn } from './FadeIn';
+import { useVisualEditor } from '../context/VisualEditorContext';
+import { createNewId, type EspetaculoSpan } from '../types/siteContent';
+import { EditableElement } from './editor/EditableElement';
+import { SectionBlocksZone } from './editor/SectionBlocksZone';
 
-export function Espetaculo() {
-  const images = [
-    { src: 'https://i.postimg.cc/1n3p2X4M/Save-Clip-App-769553675-18108842743957346-713777019540734331-n-jpg.webp', col: 'col-span-12 md:col-span-8', row: 'row-span-2' },
-    { src: 'https://i.postimg.cc/WFYMvVJm/Save-Clip-App-770729883-18108842791957346-18294923159480497-n-jpg.webp', col: 'col-span-6 md:col-span-4', row: 'row-span-1' },
-    { src: 'https://i.postimg.cc/bDVQhP29/Save-Clip-App-771024890-18108842890957346-6316216566240242091-n-jpg.webp', col: 'col-span-6 md:col-span-4', row: 'row-span-1' },
-    { src: 'https://i.postimg.cc/r0wS3szC/Save-Clip-App-771939590-18108842908957346-6371178338395723974-n-jpg.webp', col: 'col-span-6 md:col-span-5', row: 'row-span-2' },
-    { src: 'https://i.postimg.cc/Vrkjpv57/Save-Clip-App-772074683-18108842761957346-3203534193115687267-n-jpg.webp', col: 'col-span-6 md:col-span-7', row: 'row-span-1' },
-    { src: 'https://i.postimg.cc/WFYMvVJ6/Save-Clip-App-772632176-18108842836957346-1907122097392656719-n-jpg.webp', col: 'col-span-6 md:col-span-4', row: 'row-span-1' },
-    { src: 'https://i.postimg.cc/VrZj8wbX/Save-Clip-App-772685838-18108842782957346-4167921046901194354-n-jpg.webp', col: 'col-span-6 md:col-span-3', row: 'row-span-1' },
-    { src: 'https://i.postimg.cc/S2xW3RjD/Save-Clip-App-772697523-18108842734957346-7732304818836760001-n-jpg.webp', col: 'col-span-12 md:col-span-12', row: 'row-span-1' },
-  ];
+const SPAN_CLASSES: Record<EspetaculoSpan, string> = {
+  '8x2': 'col-span-12 md:col-span-8 row-span-2',
+  '4x1': 'col-span-6 md:col-span-4 row-span-1',
+  '5x2': 'col-span-6 md:col-span-5 row-span-2',
+  '7x1': 'col-span-6 md:col-span-7 row-span-1',
+  '3x1': 'col-span-6 md:col-span-3 row-span-1',
+  '12x1': 'col-span-12 md:col-span-12 row-span-1',
+};
+
+export function Espetaculo({
+  sectionIndex,
+  totalSections,
+}: {
+  sectionIndex?: number;
+  totalSections?: number;
+}) {
+  const {
+    activeContent,
+    isEditMode,
+    dragPayload,
+    setDragPayload,
+    moveSection,
+    toggleSectionVisibility,
+    moveListItem,
+    updateDraft,
+  } = useVisualEditor();
+  const { espetaculo } = activeContent;
+
+  if (!espetaculo.visible && !isEditMode) return null;
 
   return (
-    <section className="py-24 md:py-32 relative">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        <FadeIn>
-          <span className="text-brand-orange font-bold uppercase tracking-[0.4em] text-xs mb-4 block">Espetáculo</span>
-          <h2 className="text-[50px] md:text-[80px] leading-[0.9] font-black text-brand-gray uppercase tracking-tighter mb-4">
-            SANGUE, OURO <br className="hidden md:block"/> E MEMÓRIA
-          </h2>
-          <h3 className="text-xl text-brand-gray/80 max-w-md italic border-l-2 border-brand-orange pl-6 py-2 mb-16">
-            Experimento Boca de Ouro
-          </h3>
-        </FadeIn>
-
-        {/* Asymmetrical Editorial Gallery */}
-        <div className="grid grid-cols-12 gap-2 md:gap-4 auto-rows-[200px] md:auto-rows-[300px]">
-          {images.map((img, index) => (
-            <FadeIn 
-              key={index} 
-              delay={0.1 * index}
-              className={`${img.col} ${img.row} overflow-hidden rounded-sm grayscale hover:grayscale-0 transition-all duration-500 shadow-xl group relative bg-black`}
+    <EditableElement
+      target={{
+        elementId: 'section.espetaculo',
+        kind: 'section',
+        label: 'Seção Espetáculo',
+        sectionId: 'espetaculo',
+        binding: { type: 'coreSection', sectionId: 'espetaculo' },
+      }}
+      canMoveUp={typeof sectionIndex === 'number' && sectionIndex > 0}
+      canMoveDown={
+        typeof sectionIndex === 'number' &&
+        typeof totalSections === 'number' &&
+        sectionIndex < totalSections - 1
+      }
+      onMoveUp={() => moveSection('espetaculo', 'up')}
+      onMoveDown={() => moveSection('espetaculo', 'down')}
+      onDelete={() => toggleSectionVisibility('espetaculo')}
+      draggablePayload={{
+        onDragStart: () => setDragPayload({ kind: 'move-section', sectionId: 'espetaculo' }),
+        onDragEnd: () => setDragPayload(null),
+      }}
+    >
+      <section
+        id="espetaculo"
+        className={`py-24 md:py-32 relative ${!espetaculo.visible && isEditMode ? 'opacity-45' : ''}`}
+      >
+        <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+          <FadeIn>
+            {espetaculo.kicker && (
+              <EditableElement
+                target={{
+                  elementId: 'espetaculo.kicker',
+                  kind: 'text',
+                  label: 'Sobretítulo Espetáculo',
+                  sectionId: 'espetaculo',
+                  binding: {
+                    type: 'path',
+                    path: 'espetaculo.kicker',
+                    label: 'Sobretítulo (Kicker)',
+                  },
+                }}
+                className="inline-block mb-4"
+              >
+                <span className="text-brand-orange font-bold uppercase tracking-[0.4em] text-xs block">
+                  {espetaculo.kicker}
+                </span>
+              </EditableElement>
+            )}
+            <EditableElement
+              target={{
+                elementId: 'espetaculo.title',
+                kind: 'text',
+                label: 'Título do Espetáculo',
+                sectionId: 'espetaculo',
+                binding: {
+                  type: 'dualPath',
+                  path1: 'espetaculo.titleLine1',
+                  label1: 'Título - Linha 1',
+                  path2: 'espetaculo.titleLine2',
+                  label2: 'Título - Linha 2',
+                },
+              }}
             >
-              <img 
-                src={img.src} 
-                alt="Cena do espetáculo" 
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
-                loading="lazy"
-              />
-            </FadeIn>
-          ))}
+              <h2 className="text-[50px] md:text-[80px] leading-[0.9] font-black text-brand-gray uppercase tracking-tighter mb-4">
+                {espetaculo.titleLine1} <br className="hidden md:block" /> {espetaculo.titleLine2}
+              </h2>
+            </EditableElement>
+            {espetaculo.subtitle && (
+              <EditableElement
+                target={{
+                  elementId: 'espetaculo.subtitle',
+                  kind: 'text',
+                  label: 'Subtítulo Espetáculo',
+                  sectionId: 'espetaculo',
+                  binding: {
+                    type: 'path',
+                    path: 'espetaculo.subtitle',
+                    label: 'Subtítulo',
+                    multiline: true,
+                  },
+                }}
+              >
+                <h3 className="text-xl text-brand-gray/80 max-w-md italic border-l-2 border-brand-orange pl-6 py-2 mb-16">
+                  {espetaculo.subtitle}
+                </h3>
+              </EditableElement>
+            )}
+          </FadeIn>
+
+          {/* Asymmetrical Editorial Gallery */}
+          <div className="grid grid-cols-12 gap-2 md:gap-4 auto-rows-[200px] md:auto-rows-[300px]">
+            {espetaculo.images.map((img, index) => (
+              <FadeIn
+                key={img.id}
+                delay={0.1 * Math.min(index, 8)}
+                className={`${SPAN_CLASSES[img.span] || SPAN_CLASSES['4x1']} relative`}
+              >
+                <EditableElement
+                  target={{
+                    elementId: `espetaculo.img.${img.id}`,
+                    kind: 'image',
+                    label: `Foto Espetáculo #${index + 1}`,
+                    sectionId: 'espetaculo',
+                    itemId: img.id,
+                    binding: { type: 'espetaculoImg', id: img.id },
+                  }}
+                  canMoveUp={index > 0}
+                  canMoveDown={index < espetaculo.images.length - 1}
+                  onMoveUp={() => moveListItem('espetaculo', img.id, 'up')}
+                  onMoveDown={() => moveListItem('espetaculo', img.id, 'down')}
+                  onDuplicate={() =>
+                    updateDraft((p) => {
+                      const copy = { ...img, id: createNewId('esp') };
+                      const list = [...p.espetaculo.images];
+                      list.splice(index + 1, 0, copy);
+                      return { ...p, espetaculo: { ...p.espetaculo, images: list } };
+                    })
+                  }
+                  onDelete={() =>
+                    updateDraft((p) => ({
+                      ...p,
+                      espetaculo: {
+                        ...p.espetaculo,
+                        images: p.espetaculo.images.filter((i) => i.id !== img.id),
+                      },
+                    }))
+                  }
+                  draggablePayload={{
+                    onDragStart: (e) => {
+                      e.stopPropagation();
+                      setDragPayload({
+                        kind: 'move-list-item',
+                        listType: 'espetaculo',
+                        itemId: img.id,
+                      });
+                    },
+                    onDragEnd: () => setDragPayload(null),
+                  }}
+                  onDragOverItem={() =>
+                    dragPayload?.kind === 'move-list-item' &&
+                    dragPayload.listType === 'espetaculo' &&
+                    dragPayload.itemId !== img.id
+                  }
+                  onDropItem={() => {
+                    if (
+                      dragPayload?.kind === 'move-list-item' &&
+                      dragPayload.listType === 'espetaculo'
+                    ) {
+                      moveListItem('espetaculo', dragPayload.itemId, index);
+                      setDragPayload(null);
+                    }
+                  }}
+                  className="w-full h-full overflow-hidden rounded-sm grayscale hover:grayscale-0 transition-all duration-500 shadow-xl group bg-black"
+                >
+                  <img
+                    src={img.src}
+                    alt={img.alt || 'Cena do espetáculo'}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
+                    loading="lazy"
+                  />
+                </EditableElement>
+              </FadeIn>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+
+        <SectionBlocksZone
+          sectionId="espetaculo"
+          blocks={activeContent.sectionBlocks['espetaculo']}
+        />
+      </section>
+    </EditableElement>
   );
 }

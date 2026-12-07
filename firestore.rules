@@ -1,0 +1,413 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'abc108346@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidGeneral(g) {
+      return g is map
+        && g.keys().hasAll(['logoUrl', 'logoAlt', 'navCtaText', 'navCtaUrl', 'navLinks'])
+        && g.keys().hasOnly(['logoUrl', 'logoAlt', 'navCtaText', 'navCtaUrl', 'navLinks'])
+        && isBoundedStr(g.logoUrl, 500)
+        && isBoundedStr(g.logoAlt, 120)
+        && isBoundedStr(g.navCtaText, 60)
+        && isBoundedStr(g.navCtaUrl, 500)
+        && g.navLinks is list
+        && g.navLinks.size() <= 10
+        && (g.navLinks.size() == 0 || g.navLinks[0] is map);
+    }
+
+    function isValidHero(h) {
+      return h is map
+        && h.keys().hasAll([
+          'locationTag', 'titleLine1', 'titleHighlight', 'titleLine2',
+          'subtitle', 'pillars', 'primaryBtnText', 'primaryBtnUrl',
+          'secondaryBtnText', 'secondaryBtnUrl'
+        ])
+        && h.keys().hasOnly([
+          'locationTag', 'titleLine1', 'titleHighlight', 'titleLine2',
+          'subtitle', 'pillars', 'primaryBtnText', 'primaryBtnUrl',
+          'secondaryBtnText', 'secondaryBtnUrl'
+        ])
+        && isBoundedStr(h.locationTag, 80)
+        && isBoundedStr(h.titleLine1, 80)
+        && isBoundedStr(h.titleHighlight, 80)
+        && isBoundedStr(h.titleLine2, 80)
+        && isBoundedStr(h.subtitle, 400)
+        && h.pillars is list
+        && h.pillars.size() <= 8
+        && (h.pillars.size() == 0 || h.pillars[0] is string)
+        && isBoundedStr(h.primaryBtnText, 60)
+        && isBoundedStr(h.primaryBtnUrl, 500)
+        && isBoundedStr(h.secondaryBtnText, 60)
+        && isBoundedStr(h.secondaryBtnUrl, 500);
+    }
+
+    function isValidEscola(e) {
+      return e is map
+        && e.keys().hasAll([
+          'visible', 'headingBefore', 'headingHighlight',
+          'introPrefix', 'introBold', 'introSuffix', 'cards'
+        ])
+        && e.keys().hasOnly([
+          'visible', 'headingBefore', 'headingHighlight',
+          'introPrefix', 'introBold', 'introSuffix', 'cards'
+        ])
+        && e.visible is bool
+        && isBoundedStr(e.headingBefore, 140)
+        && isBoundedStr(e.headingHighlight, 100)
+        && isBoundedStr(e.introPrefix, 40)
+        && isBoundedStr(e.introBold, 120)
+        && isBoundedStr(e.introSuffix, 250)
+        && e.cards is list
+        && e.cards.size() <= 8
+        && (e.cards.size() == 0 || e.cards[0] is map);
+    }
+
+    function isValidFormacoes(f) {
+      return f is map
+        && f.keys().hasAll(['visible', 'sectionTitle', 'items'])
+        && f.keys().hasOnly(['visible', 'sectionTitle', 'items'])
+        && f.visible is bool
+        && isBoundedStr(f.sectionTitle, 80)
+        && f.items is list
+        && f.items.size() <= 12
+        && (f.items.size() == 0 || f.items[0] is map);
+    }
+
+    function isValidProjetos(p) {
+      return p is map
+        && p.keys().hasAll(['visible', 'sectionTitle', 'items'])
+        && p.keys().hasOnly(['visible', 'sectionTitle', 'items'])
+        && p.visible is bool
+        && isBoundedStr(p.sectionTitle, 80)
+        && p.items is list
+        && p.items.size() <= 12
+        && (p.items.size() == 0 || p.items[0] is map);
+    }
+
+    function isValidEspetaculo(es) {
+      return es is map
+        && es.keys().hasAll(['visible', 'kicker', 'titleLine1', 'titleLine2', 'subtitle', 'images'])
+        && es.keys().hasOnly(['visible', 'kicker', 'titleLine1', 'titleLine2', 'subtitle', 'images'])
+        && es.visible is bool
+        && isBoundedStr(es.kicker, 60)
+        && isBoundedStr(es.titleLine1, 80)
+        && isBoundedStr(es.titleLine2, 80)
+        && isBoundedStr(es.subtitle, 160)
+        && es.images is list
+        && es.images.size() <= 20
+        && (es.images.size() == 0 || es.images[0] is map);
+    }
+
+    function isValidBastidores(b) {
+      return b is map
+        && b.keys().hasAll(['visible', 'titleLine1', 'titleLine2', 'subtitle', 'images'])
+        && b.keys().hasOnly(['visible', 'titleLine1', 'titleLine2', 'subtitle', 'images'])
+        && b.visible is bool
+        && isBoundedStr(b.titleLine1, 80)
+        && isBoundedStr(b.titleLine2, 80)
+        && isBoundedStr(b.subtitle, 300)
+        && b.images is list
+        && b.images.size() <= 20
+        && (b.images.size() == 0 || b.images[0] is map);
+    }
+
+    function isValidManifesto(m) {
+      return m is map
+        && m.keys().hasAll(['visible', 'lines', 'quote'])
+        && m.keys().hasOnly(['visible', 'lines', 'quote'])
+        && m.visible is bool
+        && m.lines is list
+        && m.lines.size() <= 6
+        && (m.lines.size() == 0 || m.lines[0] is string)
+        && isBoundedStr(m.quote, 220);
+    }
+
+    function isValidInstagram(i) {
+      return i is map
+        && i.keys().hasAll(['visible', 'handle', 'subtitle', 'buttonText', 'buttonUrl'])
+        && i.keys().hasOnly(['visible', 'handle', 'subtitle', 'buttonText', 'buttonUrl'])
+        && i.visible is bool
+        && isBoundedStr(i.handle, 80)
+        && isBoundedStr(i.subtitle, 160)
+        && isBoundedStr(i.buttonText, 60)
+        && isBoundedStr(i.buttonUrl, 500);
+    }
+
+    function isValidCtaFinal(c) {
+      return c is map
+        && c.keys().hasAll([
+          'visible', 'titleLine1', 'titleLine2',
+          'primaryBtnText', 'primaryBtnUrl',
+          'secondaryBtnText', 'secondaryBtnUrl'
+        ])
+        && c.keys().hasOnly([
+          'visible', 'titleLine1', 'titleLine2',
+          'primaryBtnText', 'primaryBtnUrl',
+          'secondaryBtnText', 'secondaryBtnUrl'
+        ])
+        && c.visible is bool
+        && isBoundedStr(c.titleLine1, 80)
+        && isBoundedStr(c.titleLine2, 80)
+        && isBoundedStr(c.primaryBtnText, 60)
+        && isBoundedStr(c.primaryBtnUrl, 500)
+        && isBoundedStr(c.secondaryBtnText, 60)
+        && isBoundedStr(c.secondaryBtnUrl, 500);
+    }
+
+    function isValidFooter(ft) {
+      return ft is map
+        && ft.keys().hasAll([
+          'subtitle', 'instagramHandle', 'instagramUrl',
+          'locationText', 'creditPrefix', 'creditName', 'creditUrl'
+        ])
+        && ft.keys().hasOnly([
+          'subtitle', 'instagramHandle', 'instagramUrl',
+          'locationText', 'creditPrefix', 'creditName', 'creditUrl'
+        ])
+        && isBoundedStr(ft.subtitle, 160)
+        && isBoundedStr(ft.instagramHandle, 80)
+        && isBoundedStr(ft.instagramUrl, 500)
+        && isBoundedStr(ft.locationText, 160)
+        && isBoundedStr(ft.creditPrefix, 60)
+        && isBoundedStr(ft.creditName, 80)
+        && isBoundedStr(ft.creditUrl, 500);
+    }
+
+    function isValidSiteContentPayload(data) {
+      return isValidGeneral(data.general)
+        && isValidHero(data.hero)
+        && isValidEscola(data.escola)
+        && isValidFormacoes(data.formacoes)
+        && isValidProjetos(data.projetos)
+        && isValidEspetaculo(data.espetaculo)
+        && isValidBastidores(data.bastidores)
+        && isValidManifesto(data.manifesto)
+        && isValidInstagram(data.instagram)
+        && isValidCtaFinal(data.ctaFinal)
+        && isValidFooter(data.footer)
+        && data.sectionOrder is list
+        && data.sectionOrder.size() <= 30
+        && (data.sectionOrder.size() == 0 || data.sectionOrder[0] is string)
+        && data.sectionBlocks is map
+        && data.sectionBlocks.size() <= 30
+        && data.customSections is list
+        && data.customSections.size() <= 20
+        && (data.customSections.size() == 0 || data.customSections[0] is map)
+        && data.styles is map
+        && data.styles.size() <= 200;
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'general', 'hero', 'escola', 'formacoes', 'projetos',
+          'espetaculo', 'bastidores', 'manifesto', 'instagram',
+          'ctaFinal', 'footer', 'sectionOrder', 'sectionBlocks',
+          'customSections', 'styles', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'general', 'hero', 'escola', 'formacoes', 'projetos',
+          'espetaculo', 'bastidores', 'manifesto', 'instagram',
+          'ctaFinal', 'footer', 'sectionOrder', 'sectionBlocks',
+          'customSections', 'styles', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidSiteContentPayload(data)
+        && isBoundedStr(data.updatedBy, 128)
+        && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSnapshotMap(snap) {
+      return snap is map
+        && snap.keys().hasAll([
+          'general', 'hero', 'escola', 'formacoes', 'projetos',
+          'espetaculo', 'bastidores', 'manifesto', 'instagram',
+          'ctaFinal', 'footer', 'sectionOrder', 'sectionBlocks',
+          'customSections', 'styles'
+        ])
+        && snap.keys().hasOnly([
+          'general', 'hero', 'escola', 'formacoes', 'projetos',
+          'espetaculo', 'bastidores', 'manifesto', 'instagram',
+          'ctaFinal', 'footer', 'sectionOrder', 'sectionBlocks',
+          'customSections', 'styles'
+        ])
+        && isValidSiteContentPayload(snap);
+    }
+
+    function isValidSiteVersion(data) {
+      return data.keys().hasAll(['label', 'kind', 'snapshot', 'createdBy', 'createdByEmail', 'createdAt'])
+        && data.keys().hasOnly(['label', 'kind', 'snapshot', 'createdBy', 'createdByEmail', 'createdAt'])
+        && isBoundedStr(data.label, 120)
+        && data.kind in ['draft', 'published', 'restore']
+        && isValidSnapshotMap(data.snapshot)
+        && isBoundedStr(data.createdBy, 128)
+        && data.createdBy == request.auth.uid
+        && isBoundedStr(data.createdByEmail, 200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminLog(data) {
+      return data.keys().hasAll(['action', 'summary', 'actorUid', 'actorEmail', 'createdAt'])
+        && data.keys().hasOnly(['action', 'summary', 'actorUid', 'actorEmail', 'createdAt'])
+        && isBoundedStr(data.action, 60)
+        && isBoundedStr(data.summary, 240)
+        && isBoundedStr(data.actorUid, 128)
+        && data.actorUid == request.auth.uid
+        && isBoundedStr(data.actorEmail, 200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFormSubmission(data) {
+      return data.keys().hasAll(['formTitle', 'name', 'email', 'phone', 'message', 'createdAt'])
+        && data.keys().hasOnly(['formTitle', 'name', 'email', 'phone', 'message', 'createdAt'])
+        && isBoundedStr(data.formTitle, 120)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && isBoundedStr(data.phone, 40)
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'name', 'addedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == adminUid
+        && isBoundedStr(data.email, 200)
+        && isBoundedStr(data.name, 120)
+        && isValidId(data.addedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /site_content/{contentId} {
+      allow get: if isValidId(contentId) && (contentId == 'main' || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(contentId)
+        && isValidSiteContent(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(contentId)
+        && isValidSiteContent(incoming())
+        && (
+          (
+            'createdAt' in existing()
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'general', 'hero', 'escola', 'formacoes', 'projetos',
+              'espetaculo', 'bastidores', 'manifesto', 'instagram',
+              'ctaFinal', 'footer', 'sectionOrder', 'sectionBlocks',
+              'customSections', 'styles', 'updatedBy', 'updatedAt'
+            ])
+          ) || (
+            !('createdAt' in existing())
+            && incoming().createdAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'general', 'hero', 'escola', 'formacoes', 'projetos',
+              'espetaculo', 'bastidores', 'manifesto', 'instagram',
+              'ctaFinal', 'footer', 'sectionOrder', 'sectionBlocks',
+              'customSections', 'styles', 'updatedBy', 'createdAt', 'updatedAt'
+            ])
+          )
+        )
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isAdmin() && isValidId(contentId) && contentId == 'draft';
+    }
+
+    match /site_versions/{versionId} {
+      allow get: if isAdmin() && isValidId(versionId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(versionId)
+        && isValidSiteVersion(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow delete: if isAdmin() && isValidId(versionId);
+    }
+
+    match /admin_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(logId)
+        && isValidAdminLog(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+    }
+
+    match /form_submissions/{submissionId} {
+      allow get: if isAdmin() && isValidId(submissionId);
+      allow list: if isAdmin();
+      allow create: if isValidId(submissionId)
+        && isValidFormSubmission(incoming())
+        && incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(submissionId);
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().uid == existing().uid
+        && incoming().addedBy == existing().addedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'name', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}
