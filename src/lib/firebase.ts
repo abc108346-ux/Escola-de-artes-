@@ -75,3 +75,23 @@ async function testConnection() {
 }
 
 void testConnection();
+
+export function formatAuthError(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+  const msg = error instanceof Error ? error.message : String(error ?? '');
+
+  if (code === 'auth/unauthorized-domain' || msg.includes('auth/unauthorized-domain')) {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'este domínio';
+    return `O domínio "${host}" ainda não está autorizado no Firebase Authentication. Acesse o Firebase Console (projeto ${firebaseConfig.projectId}) > Authentication > Configurações > Domínios autorizados e adicione "${host}".`;
+  }
+  if (code === 'auth/popup-blocked' || msg.includes('auth/popup-blocked')) {
+    return 'O pop-up de login foi bloqueado pelo navegador. Permita pop-ups para este site e tente novamente.';
+  }
+  if (code === 'auth/popup-closed-by-user' || msg.includes('auth/popup-closed-by-user')) {
+    return 'A janela de login foi fechada antes da conclusão.';
+  }
+  return msg || 'Não foi possível concluir o login com Google.';
+}

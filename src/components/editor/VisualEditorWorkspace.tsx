@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useSiteContent } from '../../context/SiteContext';
 import { useVisualEditor } from '../../context/VisualEditorContext';
+import { formatAuthError } from '../../lib/firebase';
 import { ElementLibrary } from './ElementLibrary';
 import { PropertiesPanel } from './PropertiesPanel';
 import { VersionHistoryModal } from './VersionHistoryModal';
@@ -69,6 +70,7 @@ export function VisualEditorWorkspace({
   const [showProperties, setShowProperties] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
   const [busyAction, setBusyAction] = useState<'draft' | 'publish' | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
@@ -96,11 +98,23 @@ export function VisualEditorWorkspace({
           <p className="text-xs text-brand-gray/75 leading-relaxed">
             Somente administradores autenticados podem abrir o modo de edição visual do site.
           </p>
+          {authError && (
+            <div className="p-3 rounded-md bg-red-50 border border-red-200 text-xs text-red-800 text-left leading-relaxed">
+              {authError}
+            </div>
+          )}
           <div className="space-y-2.5">
             {!user && (
               <button
                 type="button"
-                onClick={signInWithGoogle}
+                onClick={async () => {
+                  setAuthError(null);
+                  try {
+                    await signInWithGoogle();
+                  } catch (error) {
+                    setAuthError(formatAuthError(error));
+                  }
+                }}
                 className="w-full py-2.5 px-4 bg-brand-teal text-white rounded text-xs font-semibold hover:brightness-110"
               >
                 Entrar com Google

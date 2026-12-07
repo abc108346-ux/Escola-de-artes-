@@ -33,7 +33,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContext';
-import { BOOTSTRAP_ADMIN_EMAIL } from '../lib/firebase';
+import { BOOTSTRAP_ADMIN_EMAIL, formatAuthError } from '../lib/firebase';
 import {
   DEFAULT_SITE_CONTENT,
   type AdminLogRecord,
@@ -351,9 +351,7 @@ export function AdminPanel({ onNavigateHome, onNavigateEditor }: AdminPanelProps
     try {
       await signInWithGoogle();
     } catch (error) {
-      setAuthError(
-        error instanceof Error ? error.message : 'Não foi possível concluir o login com Google.'
-      );
+      setAuthError(formatAuthError(error));
     }
   };
 
