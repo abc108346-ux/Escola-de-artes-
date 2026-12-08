@@ -92,6 +92,70 @@ function detectViewportDevice(): DeviceMode {
   return 'desktop';
 }
 
+function findSitePayloadRuleMismatch(sanitized: SiteContent): string | null {
+  const checks: Array<[string, boolean]> = [
+    ['general.logoUrl', sanitized.general.logoUrl.length <= 500],
+    ['general.logoAlt', sanitized.general.logoAlt.length <= 120],
+    ['general.navCtaText', sanitized.general.navCtaText.length <= 60],
+    ['general.navCtaUrl', sanitized.general.navCtaUrl.length <= 500],
+    ['general.navLinks', sanitized.general.navLinks.length <= 10],
+    ['hero.locationTag', sanitized.hero.locationTag.length <= 80],
+    ['hero.titleLine1', sanitized.hero.titleLine1.length <= 80],
+    ['hero.titleHighlight', sanitized.hero.titleHighlight.length <= 80],
+    ['hero.titleLine2', sanitized.hero.titleLine2.length <= 80],
+    ['hero.subtitle', sanitized.hero.subtitle.length <= 400],
+    ['hero.pillars', sanitized.hero.pillars.length <= 8],
+    ['hero.primaryBtnText', sanitized.hero.primaryBtnText.length <= 60],
+    ['hero.primaryBtnUrl', sanitized.hero.primaryBtnUrl.length <= 500],
+    ['hero.secondaryBtnText', sanitized.hero.secondaryBtnText.length <= 60],
+    ['hero.secondaryBtnUrl', sanitized.hero.secondaryBtnUrl.length <= 500],
+    ['escola.headingBefore', sanitized.escola.headingBefore.length <= 140],
+    ['escola.headingHighlight', sanitized.escola.headingHighlight.length <= 100],
+    ['escola.introPrefix', sanitized.escola.introPrefix.length <= 40],
+    ['escola.introBold', sanitized.escola.introBold.length <= 120],
+    ['escola.introSuffix', sanitized.escola.introSuffix.length <= 250],
+    ['escola.cards', sanitized.escola.cards.length <= 8],
+    ['formacoes.sectionTitle', sanitized.formacoes.sectionTitle.length <= 80],
+    ['formacoes.items', sanitized.formacoes.items.length <= 12],
+    ['projetos.sectionTitle', sanitized.projetos.sectionTitle.length <= 80],
+    ['projetos.items', sanitized.projetos.items.length <= 12],
+    ['espetaculo.kicker', sanitized.espetaculo.kicker.length <= 60],
+    ['espetaculo.titleLine1', sanitized.espetaculo.titleLine1.length <= 80],
+    ['espetaculo.titleLine2', sanitized.espetaculo.titleLine2.length <= 80],
+    ['espetaculo.subtitle', sanitized.espetaculo.subtitle.length <= 160],
+    ['espetaculo.images', sanitized.espetaculo.images.length <= 20],
+    ['bastidores.titleLine1', sanitized.bastidores.titleLine1.length <= 80],
+    ['bastidores.titleLine2', sanitized.bastidores.titleLine2.length <= 80],
+    ['bastidores.subtitle', sanitized.bastidores.subtitle.length <= 300],
+    ['bastidores.images', sanitized.bastidores.images.length <= 20],
+    ['manifesto.lines', sanitized.manifesto.lines.length <= 6],
+    ['manifesto.quote', sanitized.manifesto.quote.length <= 220],
+    ['instagram.handle', sanitized.instagram.handle.length <= 80],
+    ['instagram.subtitle', sanitized.instagram.subtitle.length <= 160],
+    ['instagram.buttonText', sanitized.instagram.buttonText.length <= 60],
+    ['instagram.buttonUrl', sanitized.instagram.buttonUrl.length <= 500],
+    ['ctaFinal.titleLine1', sanitized.ctaFinal.titleLine1.length <= 80],
+    ['ctaFinal.titleLine2', sanitized.ctaFinal.titleLine2.length <= 80],
+    ['ctaFinal.primaryBtnText', sanitized.ctaFinal.primaryBtnText.length <= 60],
+    ['ctaFinal.primaryBtnUrl', sanitized.ctaFinal.primaryBtnUrl.length <= 500],
+    ['ctaFinal.secondaryBtnText', sanitized.ctaFinal.secondaryBtnText.length <= 60],
+    ['ctaFinal.secondaryBtnUrl', sanitized.ctaFinal.secondaryBtnUrl.length <= 500],
+    ['footer.subtitle', sanitized.footer.subtitle.length <= 160],
+    ['footer.instagramHandle', sanitized.footer.instagramHandle.length <= 80],
+    ['footer.instagramUrl', sanitized.footer.instagramUrl.length <= 500],
+    ['footer.locationText', sanitized.footer.locationText.length <= 160],
+    ['footer.creditPrefix', sanitized.footer.creditPrefix.length <= 60],
+    ['footer.creditName', sanitized.footer.creditName.length <= 80],
+    ['footer.creditUrl', sanitized.footer.creditUrl.length <= 500],
+    ['sectionOrder', sanitized.sectionOrder.length <= 30],
+    ['sectionBlocks', Object.keys(sanitized.sectionBlocks).length <= 30],
+    ['customSections', sanitized.customSections.length <= 20],
+    ['styles', Object.keys(sanitized.styles).length <= 200],
+  ];
+  const failed = checks.filter(([, ok]) => !ok).map(([name]) => name);
+  return failed.length > 0 ? failed.join(', ') : null;
+}
+
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
   const [draftContent, setDraftContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
@@ -260,7 +324,11 @@ export function SiteProvider({ children }: { children: ReactNode }) {
           updatedAt: serverTimestamp(),
         });
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, path);
+        const mismatch = findSitePayloadRuleMismatch(sanitized);
+        const wrapped = mismatch
+          ? new Error(`${error instanceof Error ? error.message : String(error)} [RuleMismatch: ${mismatch}]`)
+          : error;
+        handleFirestoreError(wrapped, OperationType.UPDATE, path);
       }
     } else {
       try {
@@ -271,7 +339,11 @@ export function SiteProvider({ children }: { children: ReactNode }) {
           updatedAt: serverTimestamp(),
         });
       } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, path);
+        const mismatch = findSitePayloadRuleMismatch(sanitized);
+        const wrapped = mismatch
+          ? new Error(`${error instanceof Error ? error.message : String(error)} [RuleMismatch: ${mismatch}]`)
+          : error;
+        handleFirestoreError(wrapped, OperationType.CREATE, path);
       }
     }
   }, []);

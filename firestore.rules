@@ -29,7 +29,10 @@ service cloud.firestore {
     function isBootstrapAdmin() {
       return isVerifiedUser()
         && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'abc108346@gmail.com';
+        && (
+          request.auth.token.email == 'abc108346@gmail.com'
+          || request.auth.token.email.lower() == 'abc108346@gmail.com'
+        );
     }
 
     function isAdmin() {
@@ -253,9 +256,7 @@ service cloud.firestore {
         ])
         && isValidSiteContentPayload(data)
         && isBoundedStr(data.updatedBy, 128)
-        && data.updatedBy == request.auth.uid
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
+        && data.updatedBy == request.auth.uid;
     }
 
     function isValidSnapshotMap(snap) {
@@ -325,12 +326,14 @@ service cloud.firestore {
       allow get: if isValidId(contentId) && (contentId == 'main' || isAdmin());
       allow create: if isVerifiedUser()
         && isValidId(contentId)
+        && contentId in ['main', 'draft']
         && isValidSiteContent(incoming())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && isAdmin();
       allow update: if isVerifiedUser()
         && isValidId(contentId)
+        && contentId in ['main', 'draft']
         && isValidSiteContent(incoming())
         && (
           (
